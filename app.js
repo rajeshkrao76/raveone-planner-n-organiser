@@ -1,4 +1,4 @@
-const CONFIG={webAppUrl:"PASTE_APPS_SCRIPT_WEB_APP_URL_HERE"};
+const CONFIG={webAppUrl:"https://script.google.com/macros/s/AKfycbygAyKnx_UQLcumSsiZoyBCqEQu5cPDJSoCTcnUZW03_u1-RbXvyUT8H_kqd1tPsvqm/exec"};
 const S={tasks:[],goals:[],projects:[],habits:[],notes:[],reviews:[],events:[],diary:null,habitChecks:[],pending:new Map(),calendar:null};
 const $=id=>document.getElementById(id),today=()=>new Date().toLocaleDateString("en-CA");
 const titles={dashboard:"Your day, in focus.",calendar:"Plan your time. Protect your priorities.",diary:"Make today meaningful.",tasks:"Move the important things forward.",projects:"Turn plans into progress.",goals:"Give your year direction.",personal:"Your personal life.",professional:"Your professional life.",habits:"Small actions, repeated.",notes:"Capture your thinking.",documents:"Your documents, in one place.",reviews:"Reflect and reset.",settings:"Make the system work for you.",lifecompass:"Align your habits, purpose and daily actions."};
