@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Raveone Planner & Organiser</title>
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.css">
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.js"></script>
+</head>
+<body>
+<div class="layout">
+<aside class="sidebar">
+ <div class="brand"><div class="logo">R</div><div><b>RAVEONE</b><small>PLANNER & ORGANISER</small></div></div>
+ <div class="edition">2027 EDITION</div>
+ <nav>
+  <button class="nav active" data-view="dashboard">⌂ <span>My Day</span></button>
+  <div class="nav-caption">PLAN</div>
+  <button class="nav" data-view="calendar">▦ <span>Calendar & Time Blocks</span></button>
+  <button class="nav" data-view="diary">▤ <span>Daily Diary</span></button>
+  <button class="nav" data-view="tasks">☑ <span>Tasks & Reminders</span></button>
+  <button class="nav" data-view="projects">▣ <span>Projects</span></button>
+  <button class="nav" data-view="goals">◎ <span>Goals & Vision</span></button>
+  <button class="nav" data-view="lifecompass">✧ <span>Life Compass & AI Plan</span></button>
+  <div class="nav-caption">LIFE & WORK</div>
+  <button class="nav" data-view="personal">♡ <span>My Life</span></button>
+  <button class="nav" data-view="professional">◈ <span>My Work</span></button>
+  <button class="nav" data-view="habits">◷ <span>Habits</span></button>
+  <div class="nav-caption">CAPTURE & REFLECT</div>
+  <button class="nav" data-view="notes">✎ <span>Notes</span></button>
+  <button class="nav" data-view="documents">▧ <span>Drive Documents</span></button>
+  <button class="nav" data-view="reviews">↗ <span>Reports & Reviews</span></button>
+  <button class="nav" data-view="settings">⚙ <span>Settings & Backup</span></button>
+ </nav>
+ <div class="side-foot"><i id="statusDot"></i><span id="connectionStatus">Not connected</span></div>
+</aside>
+<main class="main">
+<header class="topbar">
+ <div><div class="eyebrow" id="dateLine"></div><h1 id="viewTitle">Your day, in focus.</h1></div>
+ <div class="top-tools"><input id="globalSearch" class="global-search" type="search" placeholder="Search diary, tasks, notes…" aria-label="Search planner"><select id="workspace"><option value="all">Unified view</option><option value="personal">My Life</option><option value="professional">My Work</option></select><button class="primary" id="quickAdd">＋ Quick add</button></div>
+</header>
+
+<section class="view active" id="dashboard">
+ <div class="hero"><div><span class="eyebrow inverse">RAVEONE PLANNER & ORGANISER · 2027</span><h2>Plan better. Organise smarter.<br>Live meaningfully.</h2><p>One place for your personal priorities and professional progress.</p></div><div class="hero-date"><b id="heroDate"></b><span id="heroDay"></span></div></div>
+ <div id="searchResults" class="search-results" hidden></div><div class="section-head"><div><span class="eyebrow">YOUR OVERVIEW</span><h2>Today at a glance</h2></div><button class="link" data-open="diary">Open daily diary →</button></div>
+ <div class="stats"><article class="stat"><span>Open tasks</span><b id="statOpen">0</b><small>Across both workspaces</small></article><article class="stat"><span>Completed tasks</span><b id="statDone">0</b><small>Progress made</small></article><article class="stat"><span>Active goals</span><b id="statGoals">0</b><small>Annual direction</small></article><article class="stat"><span>Active projects</span><b id="statProjects">0</b><small>Work in motion</small></article></div>
+ <div class="grid2"><article class="card"><div class="card-head"><div><span class="eyebrow">FOCUS</span><h3>Today's top three</h3></div><button class="mini" data-open="diary">↗</button></div><div id="dashPriorities" class="empty">Your priorities will appear here.</div></article><article class="card"><div class="card-head"><div><span class="eyebrow">NEXT ACTIONS</span><h3>Tasks to move forward</h3></div><button class="mini" data-open="tasks">↗</button></div><div id="dashTasks" class="empty">Your tasks will appear here.</div></article></div>
+ <div class="grid2"><article class="card"><div class="card-head"><div><span class="eyebrow">UPCOMING</span><h3>Calendar</h3></div><button class="mini" data-open="calendar">↗</button></div><div id="dashEvents" class="empty">Upcoming events will appear here.</div></article><article class="card"><div class="card-head"><div><span class="eyebrow">LIFE & WORK</span><h3>Two workspaces, one planner</h3></div></div><div class="workspace-tiles"><div><b>♡ My Life</b><small>Personal goals, family, learning and wellbeing</small></div><div><b>◈ My Work</b><small>Raveone Consultants and Training Academy</small></div></div></article></div>
+</section>
+
+<section class="view" id="calendar">
+ <div class="section-head"><div><span class="eyebrow">TIME & COMMITMENTS</span><h2>Calendar & time blocking</h2></div><div class="inline-actions"><button class="secondary" id="syncCalendar">↻ Sync Google Calendar</button><button class="primary" data-create="event">＋ Add event / time block</button></div></div>
+ <div class="calendar-note">Month · Week · Day views. Drag an event to reschedule it; drag the bottom edge to change its duration. Changes sync to your default Google Calendar.</div>
+ <div class="card calendar-card"><div id="calendarWidget"></div></div>
+</section>
+
+<section class="view" id="diary">
+ <div class="section-head"><div><span class="eyebrow">DAILY JOURNAL</span><h2>Daily diary</h2></div><input class="date" type="date" id="diaryDate"></div>
+ <div class="diary-grid"><article class="card">
+  <label>Today's three priorities</label><input id="p1" placeholder="Priority 1 — most important outcome"><input id="p2" placeholder="Priority 2"><input id="p3" placeholder="Priority 3">
+  <label>Time blocks / schedule</label><textarea id="diarySchedule" rows="5" placeholder="09:00 — Personal routine&#10;10:30 — Raveone recruitment"></textarea>
+  <label>Journal & notes</label><textarea id="diaryJournal" rows="7" placeholder="Capture your thoughts, experiences and ideas..."></textarea>
+  <div class="grid2 compact"><div><label>Gratitude</label><textarea id="diaryGratitude" rows="3" placeholder="What am I grateful for?"></textarea></div><div><label>Tomorrow</label><textarea id="diaryTomorrow" rows="3" placeholder="What deserves attention tomorrow?"></textarea></div></div>
+  <div class="actions"><span class="muted" id="diaryMessage">Select a date and record your day.</span><button class="primary" id="saveDiary">Save diary</button></div>
+ </article><aside class="card reflection"><span class="eyebrow">DAILY REFLECTION</span><h3>Pause. Notice. Learn.</h3><p>What went well today?</p><p>What could I improve?</p><p>Did I spend time on what matters?</p><p>What am I grateful for?</p></aside></div>
+</section>
+
+<section class="view" id="tasks">
+ <div class="section-head"><div><span class="eyebrow">EXECUTION</span><h2>Tasks & reminders</h2></div><button class="primary" data-create="task">＋ Add task</button></div>
+ <div class="filters"><select id="taskStatusFilter"><option value="Open">Open tasks</option><option value="all">All tasks</option><option value="Done">Completed</option></select><select id="taskWsFilter"><option value="all">All workspaces</option><option value="personal">My Life</option><option value="professional">My Work</option></select><select id="taskPriorityFilter"><option value="all">All priorities</option><option>High</option><option>Medium</option><option>Low</option></select></div><div class="list-card" id="taskRows"></div>
+</section>
+
+<section class="view" id="projects"><div class="section-head"><div><span class="eyebrow">DELIVERY</span><h2>Projects</h2></div><button class="primary" data-create="project">＋ Add project</button></div><div id="projectRows" class="cards-grid"></div></section>
+<section class="view" id="goals"><div class="section-head"><div><span class="eyebrow">DIRECTION</span><h2>2027 goals & vision</h2></div><button class="primary" data-create="goal">＋ Add goal</button></div><div id="goalRows" class="cards-grid"></div></section>
+
+<section class="view" id="lifecompass">
+ <div class="section-head"><div><span class="kicker">INTEGRATED LIFE</span><h2>Life Compass & AI Planner</h2><p>Connect your daily actions to the 7 Habits and the four Purusharthas.</p></div></div>
+ <div class="compass-grid">
+  <article class="panel compass-panel">
+   <div class="panel-head"><div><span class="kicker">PURUSHARTHA</span><h3>Four dimensions of life</h3></div></div>
+   <div class="dimension-grid">
+    <div class="dimension"><b>Dharma</b><p>Values, duties, responsibilities, service and right conduct.</p></div>
+    <div class="dimension"><b>Artha</b><p>Work, Raveone, financial stability, capability and wealth creation.</p></div>
+    <div class="dimension"><b>Kama</b><p>Family, relationships, meaningful enjoyment, interests and fulfilment.</p></div>
+    <div class="dimension"><b>Moksha</b><p>Spiritual practice, self-knowledge, contemplation and inner freedom.</p></div>
+   </div>
+  </article>
+  <article class="panel compass-panel">
+   <div class="panel-head"><div><span class="kicker">COVEY FRAMEWORK</span><h3>7 Habits practice guide</h3></div></div>
+   <ol class="habit-principles">
+    <li><b>Be Proactive</b><span>Choose your response; focus on your Circle of Influence.</span></li>
+    <li><b>Begin with the End in Mind</b><span>Start with a clear personal and professional outcome.</span></li>
+    <li><b>Put First Things First</b><span>Schedule important, non-urgent work before the day fills up.</span></li>
+    <li><b>Think Win-Win</b><span>Seek mutual benefit in commitments and relationships.</span></li>
+    <li><b>Seek First to Understand, Then to Be Understood</b><span>Listen with empathy before responding.</span></li>
+    <li><b>Synergize</b><span>Value differences and create better outcomes together.</span></li>
+    <li><b>Sharpen the Saw</b><span>Renew physical, mental, social-emotional and spiritual capacity.</span></li>
+   </ol>
+  </article>
+ </div>
+ <article class="panel life-log-panel">
+  <div class="panel-head"><div><span class="kicker">DAILY ALIGNMENT</span><h3>Record an intentional action</h3></div></div>
+  <form id="lifeLogForm" class="life-log-form">
+   <label>Date<input type="date" name="date" id="lifeLogDate" required></label>
+   <label>Life dimension<select name="dimension"><option>Dharma</option><option>Artha</option><option>Kama</option><option>Moksha</option></select></label>
+   <label>7 Habits principle<select name="principle"><option>Be Proactive</option><option>Begin with the End in Mind</option><option>Put First Things First</option><option>Think Win-Win</option><option>Seek First to Understand</option><option>Synergize</option><option>Sharpen the Saw</option></select></label>
+   <label class="wide">Intention<input name="intention" maxlength="300" placeholder="What matters in this dimension today?"></label>
+   <label class="wide">Concrete action<input name="action" maxlength="500" placeholder="What will I actually do?"></label>
+   <label class="wide">Reflection<textarea name="reflection" rows="2" placeholder="What did I learn?"></textarea></label>
+   <button class="primary" type="submit">Save life-planning entry</button>
+  </form>
+  <div id="lifeLogStatus" class="muted" aria-live="polite"></div>
+ </article>
+ <article class="panel ai-panel">
+  <div class="panel-head"><div><span class="kicker">AI-ASSISTED PLANNING</span><h3>Generate a daily or weekly plan</h3><p>AI considers open tasks, due dates, goals, projects and your life-planning priorities.</p></div></div>
+  <div class="ai-controls"><label>Planning horizon<select id="aiHorizon"><option value="daily">Today</option><option value="weekly">Coming 7 days</option></select></label><label>Additional context<input id="aiContext" placeholder="Optional: energy, appointments, constraints…"></label><button id="generateAiPlan" class="primary" type="button">Generate my plan</button></div>
+  <div id="aiPlanStatus" class="muted" aria-live="polite">AI is not configured until you add a Gemini API key in Apps Script Script Properties.</div>
+  <div id="aiPlanOutput" class="ai-output" hidden></div>
+ </article>
+</section>
+
+<section class="view" id="personal"><div class="section-head"><div><span class="eyebrow">WORKSPACE</span><h2>My Life</h2></div></div><div class="workspace-intro"><h3>Personal life, intentionally planned.</h3><p>Family, personal goals, learning, wellbeing, finances, spiritual practice, habits and reflection.</p><button class="primary" data-create="task" data-workspace="personal">＋ Add personal task</button></div><div id="personalSummary" class="cards-grid"></div></section>
+<section class="view" id="professional"><div class="section-head"><div><span class="eyebrow">WORKSPACE</span><h2>My Work</h2></div></div><div class="workspace-intro"><h3>Raveone Consultants & Training Academy.</h3><p>Client development, recruitment delivery, candidate follow-ups, training programmes, content development, marketing and business operations.</p><button class="primary" data-create="task" data-workspace="professional">＋ Add professional task</button></div><div id="professionalSummary" class="cards-grid"></div></section>
+<section class="view" id="habits"><div class="section-head"><div><span class="eyebrow">CONSISTENCY</span><h2>Habit tracker</h2></div><button class="primary" data-create="habit">＋ Add habit</button></div><div class="card"><input class="date" type="date" id="habitDate"><div id="habitRows" class="habit-list"></div></div></section>
+<section class="view" id="notes"><div class="section-head"><div><span class="eyebrow">CAPTURE IDEAS</span><h2>Notes</h2></div><button class="primary" data-create="note">＋ New note</button></div><div id="noteRows" class="cards-grid"></div></section>
+<section class="view" id="documents"><div class="section-head"><div><span class="eyebrow">YOUR FILES</span><h2>Google Drive documents</h2></div><div class="inline-actions"><button class="secondary" id="refreshDrive">↻ Refresh</button><button class="primary" id="uploadDrive">＋ Upload file</button><input id="driveFile" type="file" hidden></div></div><div class="card"><p class="muted">Browse files in the configured Raveone Planner Drive folder. Uploads are stored in that folder.</p><div id="driveRows" class="drive-list"></div></div></section>
+<section class="view" id="reviews"><div class="section-head"><div><span class="eyebrow">REFLECT & RESET</span><h2>Reports & reviews</h2></div><div class="inline-actions"><button class="secondary" id="makeWeekly">Generate weekly report</button><button class="primary" id="makeMonthly">Generate monthly report</button></div></div><div class="grid2"><article class="card"><span class="eyebrow">WEEKLY REVIEW</span><h3>Review the week</h3><p>Wins, unfinished work, learning and next week's Big Three.</p></article><article class="card"><span class="eyebrow">MONTHLY REVIEW</span><h3>Review the month</h3><p>Goal progress, focus, lessons and next month's priorities.</p></article></div><div id="reportRows" class="cards-grid"></div></section>
+<section class="view" id="settings"><div class="section-head"><div><span class="eyebrow">APPLICATION</span><h2>Settings, export & backup</h2></div></div><div class="card help"><h3>Raveone Planner & Organiser · 2027</h3><p>Personal + Professional digital diary and productivity organiser.</p><h4>Data management</h4><div class="inline-actions"><button class="primary" id="exportJson">Export all data (JSON)</button><button class="secondary" id="exportCsv">Export tasks (CSV)</button><button class="secondary" id="backupNow">Backup database to Drive</button></div><p id="backupMessage" class="muted"></p><h4>Automation</h4><p>Recurring task generation and email reminders are driven by daily Apps Script triggers. Weekly and monthly summaries can be emailed automatically.</p><button class="secondary" id="installTriggers">Install / refresh automations</button><h4>Database</h4><a id="sheetLink" target="_blank" rel="noopener">Open database spreadsheet ↗</a><p id="appMessage" class="muted"></p></div></section>
+</main></div>
+
+<dialog id="modal"><form id="modalForm" method="dialog"><div class="modal-head"><h2 id="modalTitle">Create</h2><button type="button" class="mini" id="modalClose">✕</button></div><div id="modalFields"></div><div class="actions end"><button type="button" class="secondary" id="modalCancel">Cancel</button><button type="submit" class="primary">Save</button></div></form></dialog>
+<script src="app.js"></script>
+</body></html>
