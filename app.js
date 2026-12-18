@@ -2,7 +2,7 @@
 
 const CONFIG = {
   // Paste the deployed Apps Script Web App URL ending in /exec.
-  webAppUrl: 'PASTE_YOUR_APPS_SCRIPT_WEB_APP_EXEC_URL_HERE',
+  webAppUrl: 'https://script.google.com/macros/s/AKfycbygAyKnx_UQLcumSsiZoyBCqEQu5cPDJSoCTcnUZW03_u1-RbXvyUT8H_kqd1tPsvqm/exec',
   bridgeTimeoutMs: 45000
 };
 
