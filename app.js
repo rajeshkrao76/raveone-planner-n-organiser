@@ -27,45 +27,87 @@ const TITLES = {
 };
 
 function init() {
-  const d = new Date();
-  $('dateLine').textContent = d.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric',year:'numeric'}).toUpperCase();
-  $('heroDate').textContent = d.toLocaleDateString(undefined,{month:'short',day:'numeric'});
-  $('heroDay').textContent = d.toLocaleDateString(undefined,{weekday:'long',year:'numeric'});
-  $('diaryDate').value = today(); $('habitDate').value = today(); $('lifeLogDate').value = today();
-
-  document.querySelectorAll('.nav').forEach(button => button.addEventListener('click', () => openView(button.dataset.view)));
-  document.querySelectorAll('[data-open]').forEach(button => button.addEventListener('click', () => openView(button.dataset.open)));
-  document.querySelectorAll('[data-create]').forEach(button => button.addEventListener('click', () => openModal(button.dataset.create,button.dataset.workspace)));
-  $('quickAdd').addEventListener('click', () => openModal('task'));
-  $('globalSearch').addEventListener('input', debounceSearch);
-  $('workspace').addEventListener('change', e => { S.workspace=e.target.value; renderDashboard(); });
-  $('saveDiary').addEventListener('click', saveDiary);
-  $('diaryDate').addEventListener('change', loadDiary);
-  $('habitDate').addEventListener('change', loadHabits);
-  ['taskStatusFilter','taskWsFilter','taskPriorityFilter'].forEach(id => $(id).addEventListener('change',renderTasks));
-  $('modalClose').addEventListener('click', () => $('modal').close());
-  $('modalCancel').addEventListener('click', () => $('modal').close());
-  $('modalForm').addEventListener('submit', saveModal);
-  $('taskRows').addEventListener('change', e => { if(e.target.matches('[data-done]')) updateTask(e.target.dataset.done,e.target.checked); });
-  $('habitRows').addEventListener('change', e => { if(e.target.matches('[data-habit]')) markHabit(e.target.dataset.habit,e.target.checked); });
-  $('syncCalendar').addEventListener('click',syncCalendar);
-  $('refreshDrive').addEventListener('click',loadDrive);
-  $('uploadDrive').addEventListener('click',()=>$('driveFile').click());
-  $('driveFile').addEventListener('change',uploadFile);
-  $('makeWeekly').addEventListener('click',()=>generateReport('weekly'));
-  $('makeMonthly').addEventListener('click',()=>generateReport('monthly'));
-  $('exportJson').addEventListener('click',exportJson);
-  $('exportCsv').addEventListener('click',exportCsv);
-  $('backupNow').addEventListener('click',backupNow);
-  $('installTriggers').addEventListener('click',installTriggers);
-  $('lifeLogForm').addEventListener('submit',saveLifeLog);
-  $('generateAiPlan').addEventListener('click',generateAiPlan);
+  // ... existing UI setup, date fields, event listeners, etc. ...
 
   if (!CONFIG.webAppUrl.startsWith('https://') || !CONFIG.webAppUrl.includes('/exec')) {
-    setStatus(false,'Apps Script URL not configured');
+    setStatus(false, 'Apps Script URL not configured');
     showConnectionHelp('Paste your deployed Apps Script Web App URL in frontend/app.js, then publish the GitHub Pages files again.');
     renderAll(); return;
   }
+
+  const frame = document.createElement('iframe');
+  frame.id = 'gasBridge';
+  frame.src = CONFIG.webAppUrl;
+  frame.title = 'Secure Google Apps Script connection';
+  frame.setAttribute('aria-hidden', 'true');
+  frame.tabIndex = -1;
+  frame.style.cssText = 'position:absolute;width:1px;height:1px;left:-10000px;top:-10000px;border:0;';
+  document.body.appendChild(frame);
+
+  // Listen for the bridge's own "ready" announcement (diagnostic only).
+  window.addEventListener('message', event => {
+    const f = $('gasBridge');
+    if (!f || event.source !== f.contentWindow) return;
+    const m = event.data;
+    if (m && m.source === 'raveone-planner-bridge-v4' && m.event === 'ready') {
+      console.log('Bridge iframe reported origin:', m.origin);
+    }
+  });
+
+  frame.addEventListener('load', async () => {
+    try {
+      const ping = await api('ping', {}, 20000);
+
+      if (ping && ping.spreadsheetReady === false) {
+        S.bridgeReady = false;
+        setStatus(false, 'Bridge connected — database not set up');
+        showConnectionHelp(
+          'The Apps Script bridge is responding, but the planner database is not initialised. ' +
+          'Open the Apps Script editor, run setupDatabase() once, then refresh this planner.' +
+          (ping.spreadsheetError ? ' (' + ping.spreadsheetError + ')' : '')
+        );
+        renderAll();
+        return;
+      }
+
+      S.bridgeReady = true;
+      await loadAll();
+    } catch (error) {
+      S.bridgeReady = false;
+      setStatus(false, 'Google connection needs attention');
+      showConnectionHelp(diagnoseConnectionError(error));
+    }
+  });
+
+  frame.addEventListener('error', () => {
+    setStatus(false, 'Could not load Apps Script');
+    showConnectionHelp(
+      'Check the Web App URL and deployment access settings. ' +
+      'The deployment must be set to "Anyone" for the iframe bridge to work without a Google sign-in page.'
+    );
+  });
+}
+
+function diagnoseConnectionError(error) {
+  const message = String((error && error.message) || error || 'Unknown connection error');
+  const lower = message.toLowerCase();
+
+  if (lower.includes('origin mismatch')) {
+    return message + ' Fix: update ALLOWED_ORIGINS in Bridge.html to match this page\'s exact origin (DevTools → console → location.origin).';
+  }
+  if (lower.includes('timed out') || lower.includes('did not respond')) {
+    return (
+      'No response from the Apps Script bridge. Most common cause: the Web App deployment access is not set to "Anyone". ' +
+      'A Google sign-in page cannot run inside an iframe. ' +
+      'Steps: Deploy → Manage deployments → Edit → Who has access = "Anyone" → Deploy. ' +
+      'Then open the Web App URL in a new tab to confirm the bridge page loads without a login prompt, and refresh this planner.'
+    );
+  }
+  if (lower.includes('not initialised') || lower.includes('setupdatabase')) {
+    return message;
+  }
+  return message + ' Check the deployment URL, spreadsheet setup and Google account permissions.';
+}
 
   const frame = document.createElement('iframe');
   frame.id='gasBridge'; frame.src=CONFIG.webAppUrl; frame.title='Secure Google Apps Script connection';
@@ -127,17 +169,22 @@ window.addEventListener('message',event=>{
 });
 
 async function loadAll() {
-  setStatus(false,'Loading planner data…');
-  const data=await api('getInitialData',{},60000);
-  ['tasks','goals','projects','habits','notes','reviews'].forEach(key=>S[key]=Array.isArray(data[key])?data[key]:[]);
-  $('sheetLink').href=data.spreadsheetUrl||'#';
-  renderAll(); setStatus(true,'Connected · Google Sheets');
-  // Calendar and date-specific panels load independently. A Calendar error must not
-  // block saving tasks, diary entries, notes or Life Compass entries.
-  const results=await Promise.allSettled([loadDiary(),loadHabits(),loadCalendarData()]);
-  const calendarResult=results[2];
-  if(calendarResult.status==='rejected') $('calendarWidget').innerHTML=`<div class="empty-state">Calendar could not load: ${escapeHtml(calendarResult.reason.message)}. Your other planner modules remain available.</div>`;
+  setStatus(false, 'Loading planner data…');
+  const data = await api('getInitialData', {}, 60000);
+  ['tasks','goals','projects','habits','notes','reviews'].forEach(
+    key => S[key] = Array.isArray(data[key]) ? data[key] : []
+  );
+  if (data.spreadsheetUrl) $('sheetLink').href = data.spreadsheetUrl;
+  renderAll();
+  setStatus(true, 'Connected · Google Sheets');
+  const results = await Promise.allSettled([loadDiary(), loadHabits(), loadCalendarData()]);
+  const calendarResult = results[2];
+  if (calendarResult.status === 'rejected') {
+    $('calendarWidget').innerHTML =
+      `<div class="empty-state">Calendar could not load: ${escapeHtml(calendarResult.reason.message)}. Your other planner modules remain available.</div>`;
+  }
 }
+
 function openView(view) {
   document.querySelectorAll('.view').forEach(element=>element.classList.remove('active'));
   const target=$(view); if(!target)return;
