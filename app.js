@@ -4,7 +4,7 @@
    CONFIG
    ══════════════════════════════════════════════════════════════════════ */
 const CONFIG = {
-  webAppUrl: 'https://script.google.com/a/macros/raveone.in/s/AKfycbygAyKnx_UQLcumSsiZoyBCqEQu5cPDJSoCTcnUZW03_u1-RbXvyUT8H_kqd1tPsvqm/exec',
+  webAppUrl: 'https://script.google.com/macros/s/AKfycbygAyKnx_UQLcumSsiZoyBCqEQu5cPDJSoCTcnUZW03_u1-RbXvyUT8H_kqd1tPsvqm/exec',
   bridgeTimeoutMs: 45000
 };
 
