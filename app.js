@@ -4,6 +4,7 @@
    CONFIG
    ══════════════════════════════════════════════════════════════════════ */
 const CONFIG = {
+  // ✅ Use the new personal Gmail deployment URL
   webAppUrl: 'https://script.google.com/macros/s/AKfycbygAyKnx_UQLcumSsiZoyBCqEQu5cPDJSoCTcnUZW03_u1-RbXvyUT8H_kqd1tPsvqm/exec',
   bridgeTimeoutMs: 45000
 };
